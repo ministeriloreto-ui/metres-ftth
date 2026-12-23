@@ -157,4 +157,12 @@ const rows=[['Longueur (m)','Revêtement',...L.flatMap(l=>[l+' (m)',l+' (nb)']),
 ...entries.map(e=>[e.length,e.surface,...L.flatMap(l=>{const n=q(e,l);return n?[e.length*n,n]:['','']}),...(R?(e.depth?[e.depth,e.length*0.3*e.depth]:['','']):[]),...(N?[e.notes]:[])])];
 const info=[['Bloc',$('site').value],['POP',$('pop').value],['Date',$('date').value],['Zone',$('zone').value]].filter(r=>r[1]);
 return '\ufeff'+[...info,[],...rows].map(r=>r.map(cell).join(';')).join('\r\n')};
+</script> <script>
+buildCsv=()=>{const L=[];entries.forEach(e=>itemsOf(e).forEach(i=>{if(!L.includes(i.label))L.push(i.label)}));
+const q=(e,l)=>itemsOf(e).filter(i=>i.label===l).reduce((a,i)=>a+i.qty,0);
+const R=entries.some(e=>e.depth),N=entries.some(e=>e.notes);
+const rows=[['Longueur (m)','Revêtement',...L.map(l=>l+' (nb)'),...(R?['Profondeur roche (m)','Démolition roche (m³)']:[]),...(N?['Observations']:[])],
+...entries.map(e=>[e.length,e.surface,...L.map(l=>{const n=q(e,l);return n||''}),...(R?(e.depth?[e.depth,e.length*0.3*e.depth]:['','']):[]),...(N?[e.notes]:[])])];
+const info=[['Bloc',$('site').value],['POP',$('pop').value],['Date',$('date').value],['Zone',$('zone').value]].filter(r=>r[1]);
+return '\ufeff'+[...info,[],...rows].map(r=>r.map(cell).join(';')).join('\r\n')};
 </script>
