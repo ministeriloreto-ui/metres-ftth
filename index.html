@@ -138,8 +138,8 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.a
 </script>
 </body></html> <script>
 $('notes').parentElement.insertAdjacentHTML('beforebegin','<div class="block"><h3>3. Démolition roche</h3><label for="depth">Profondeur (m)</label><input id="depth" inputmode="decimal" placeholder="Ex. 0,60"><div class="small" id="rock"></div></div>');
-const rockText=(l,p)=>fmt(l)+' × 0,30 × '+fmt(p)+' = '+fmt(l*0.3*p)+' m³';
-const rockShow=()=>{$('rock').
+rockText=(l,p)=>fmt(l)+' × 0,30 × '+fmt(p)+' = '+fmt(l*0.3*p)+' m³';
+rockShow=()=>{$('rock').
   
 un textContent=rockText(num($('length').value),num($('depth').value))};
 const oldRender=render;
