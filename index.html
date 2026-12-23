@@ -1,6 +1,6 @@
  <!doctype html>
 <html lang="fr">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123b55">
@@ -41,12 +41,13 @@ h3{font-size:14px;margin:0 0 9px;color:#123b55}
 </style>
 </head>
 <body>
-<header><h1>📏 Métrés FTTH</h1><p>Relevés de chantier · calculs automatiques · sauvegarde sur cet iPhone</p></header>
+<header><h1>📏 Métrés FTTH</h1><p>Relevés Bloc/POP · calculs automatiques · sauvegarde sur cet iPhone</p></header>
 <main>
 <section class="card">
-<h2>Chantier</h2>
+<h2>Bloc/POP</h2>
 <div class="grid">
-<div class="wide"><label for="site">Nom du chantier / rue</label><input id="site" placeholder="Ex. Rue Haute – Spy"></div>
+<div><label for="site">Numéro de bloc</label><input id="site" placeholder="Ex. 31"></div>
+<div><label for="pop">POP</label><input id="pop" placeholder="Ex. POP 01"></div>
 <div><label for="date">Date</label><input id="date" type="date"></div>
 <div><label for="zone">Zone / tronçon</label><input id="zone" placeholder="Ex. du n° 12 au 28"></div>
 </div>
@@ -67,7 +68,7 @@ h3{font-size:14px;margin:0 0 9px;color:#123b55}
 <p class="small">Les mètres de conduites sont calculés automatiquement : longueur × nombre de conduites.</p>
 </section>
 <section class="card">
-<h2>Récapitulatif du chantier</h2>
+<h2>Récapitulatif Bloc/POP</h2>
 <div class="stats" id="stats"></div>
 <div id="surfaceSummary" class="small"></div>
 </section>
@@ -84,9 +85,9 @@ const $=id=>document.getElementById(id);
 const KEY='ftth_measurements_v1', META='ftth_project_v1';
 let entries=[];
 try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
-try{const m=JSON.parse(localStorage.getItem(META)||'{}');$('site').value=m.site||'';$('date').value=m.date||new Date().toISOString().slice(0,10);$('zone').value=m.zone||''}catch(e){$('date').value=new Date().toISOString().slice(0,10)}
-function save(){localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(META,JSON.stringify({site:$('site').value,date:$('date').value,zone:$('zone').value}));render()}
-['site','date','zone'].forEach(id=>$(id).addEventListener('change',save));
+try{const m=JSON.parse(localStorage.getItem(META)||'{}');$('site').value=m.site||'';$('pop').value=m.pop||'';$('date').value=m.date||new Date().toISOString().slice(0,10);$('zone').value=m.zone||''}catch(e){$('date').value=new Date().toISOString().slice(0,10)}
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(META,JSON.stringify({site:$('site').value,pop:$('pop').value,date:$('date').value,zone:$('zone').value}));render()}
+['site','pop','date','zone'].forEach(id=>$(id).addEventListener('change',save));
 const TYPES=[['db7','DB7'],['pvc','PVC'],['hdpe','HDPE'],['x478','478']];
 function num(v){const x=Number(String(v).replace(/\s/g,'').replace(',','.'));return Number.isFinite(x)&&x>0?x:0}
 function fmt(v){return (Math.round(v*100)/100).toLocaleString('fr-BE',{maximumFractionDigits:2})}
@@ -123,12 +124,12 @@ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{entries=entrie
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('add').onclick=add;$('addLine').onclick=addLine;$('reset').onclick=resetForm;
-$('clear').onclick=()=>{if(confirm('Supprimer tous les métrages de ce chantier ?')){entries=[];save()}};
+$('clear').onclick=()=>{if(confirm('Supprimer tous les métrages de ce Bloc/POP ?')){entries=[];save()}};
 // Nombres avec virgule décimale ; les textes commençant par = + - @ sont neutralisés
 function cell(v){let t=typeof v==='number'?String(Math.round(v*100)/100).replace('.',','):String(v??'');if(typeof v!=='number'&&/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'}
 function buildCsv(){const names=otherNames();
 const header=['Longueur (m)','Revêtement',...TYPES.flatMap(([k,l])=>[l+' (nb)',l+' (m)']),...names.flatMap(x=>[x+' (nb)',x+' (m)']),'Observations'];
-const rows=[['Chantier',$('site').value],['Date',$('date').value],['Zone',$('zone').value],[],header,...entries.map(e=>[e.length,e.surface,...TYPES.flatMap(([k])=>[Number(e[k])||0,e.length*(Number(e[k])||0)]),...names.flatMap(x=>[otherQty(e,x),e.length*otherQty(e,x)]),e.notes])];
+const rows=[['Bloc',$('site').value],['POP',$('pop').value],['Date',$('date').value],['Zone',$('zone').value],[],header,...entries.map(e=>[e.length,e.surface,...TYPES.flatMap(([k])=>[Number(e[k])||0,e.length*(Number(e[k])||0)]),...names.flatMap(x=>[otherQty(e,x),e.length*otherQty(e,x)]),e.notes])];
 return '\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')}
 $('export').onclick=()=>{const blob=new Blob([buildCsv()],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='metres-FTTH-'+($('date').value||'chantier')+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 addLine();
