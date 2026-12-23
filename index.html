@@ -149,4 +149,8 @@ $('reset').addEventListener('click',()=>{$('depth').value='';rockShow()});
 ['length','depth'].forEach(id=>$(id).addEventListener('input',rockShow));
 $('stats').parentElement.hidden=true;
 render();rockShow();
+</script> <script>
+const oldExport=$('export').onclick;
+$('export').onclick=()=>{const f=new File([buildCsv()],'metres-FTTH-'+($('date').value||'chantier')+'.csv',{type:'text/csv'});
+if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')oldExport()});else oldExport()};
 </script>
