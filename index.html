@@ -165,4 +165,17 @@ const rows=[['Longueur (m)','Revêtement',...L.map(l=>l+' (nb)'),...(R?['Profond
 ...entries.map(e=>[e.length,e.surface,...L.map(l=>{const n=q(e,l);return n||''}),...(R?(e.depth?[e.depth,e.length*0.3*e.depth]:['','']):[]),...(N?[e.notes]:[])])];
 const info=[['Bloc',$('site').value],['POP',$('pop').value],['Date',$('date').value],['Zone',$('zone').value]].filter(r=>r[1]);
 return '\ufeff'+[...info,[],...rows].map(r=>r.map(cell).join(';')).join('\r\n')};
+</script> <script>
+let editId=null;
+const stopEdit=()=>{editId=null;$('add').textContent='Ajouter le métrage'};
+const fillForm=e=>{editId=e.id;resetForm();$('length').value=String(e.length).replace('.',',');$('surface').value=e.surface;$('notes').value=e.notes||'';$('depth').value=e.depth?String(e.depth).replace('.',','):'';
+const its=itemsOf(e);if(its.length)$('lines').innerHTML='';
+its.forEach(i=>{addLine();const d=$('lines').lastElementChild,s=d.querySelector('select'),t=TYPES.find(x=>x[1]===i.label);s.value=!i.other&&t?t[0]:'other';s.onchange();d.querySelector('.qty').value=i.qty;if(i.other)d.querySelector('.name').value=i.label});
+$('add').textContent='Enregistrer la modification';rockShow();$('length').scrollIntoView({behavior:'smooth',block:'center'})};
+const renderBase=render;
+render=()=>{renderBase();document.querySelectorAll('#entries [data-del]').forEach(b=>{const m=document.createElement('button');m.className='secondary';m.textContent='Modifier';m.style.cssText='padding:7px 10px;font-size:12px;margin-left:auto';m.onclick=()=>fillForm(entries.find(e=>String(e.id)===b.dataset.del));b.before(m)})};
+const addBase=$('add').onclick;
+$('add').onclick=()=>{const n=entries.length;addBase();if(editId===null||entries.length===n)return;const e=entries.pop(),i=entries.findIndex(x=>x.id===editId);if(i<0)entries.push(e);else{e.id=editId;entries[i]=e}stopEdit();save()};
+$('reset').addEventListener('click',stopEdit);
+render();
 </script>
