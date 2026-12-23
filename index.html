@@ -139,7 +139,9 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.a
 </body></html> <script>
 $('notes').parentElement.insertAdjacentHTML('beforebegin','<div class="block"><h3>3. Démolition roche</h3><label for="depth">Profondeur (m)</label><input id="depth" inputmode="decimal" placeholder="Ex. 0,60"><div class="small" id="rock"></div></div>');
 const rockText=(l,p)=>fmt(l)+' × 0,30 × '+fmt(p)+' = '+fmt(l*0.3*p)+' m³';
-const rockShow=()=>{$('rock').textContent=rockText(num($('length').value),num($('depth').value))};
+const rockShow=()=>{$('rock').
+  
+un textContent=rockText(num($('length').value),num($('depth').value))};
 const oldRender=render;
 render=()=>{oldRender();const list=entries.slice().reverse();document.querySelectorAll('#entries .rowitem').forEach((d,i)=>{const e=list[i];if(e.depth)d.insertAdjacentHTML('beforeend','<div class="small">Démolition roche : '+rockText(e.length,e.depth)+'</div>')})};
 const oldCsv=buildCsv;
@@ -150,7 +152,4 @@ $('reset').addEventListener('click',()=>{$('depth').value='';rockShow()});
 $('stats').parentElement.hidden=true;
 render();rockShow();
 </script>
-const oldExport=$('export').onclick;
-$('export').onclick=()=>{const f=new File([buildCsv()],'metres-FTTH-'+($('date').value||'chantier')+'.csv',{type:'text/csv'});
-if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')oldExport()});else oldExport()};
 </script>
