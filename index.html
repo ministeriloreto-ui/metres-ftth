@@ -1,4 +1,4 @@
-  <!doctype html>
+un  <!doctype html>
 <html lang="fr">
 <head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
@@ -149,7 +149,7 @@ $('reset').addEventListener('click',()=>{$('depth').value='';rockShow()});
 ['length','depth'].forEach(id=>$(id).addEventListener('input',rockShow));
 $('stats').parentElement.hidden=true;
 render();rockShow();
-</script> <script>
+</script>
 const oldExport=$('export').onclick;
 $('export').onclick=()=>{const f=new File([buildCsv()],'metres-FTTH-'+($('date').value||'chantier')+'.csv',{type:'text/csv'});
 if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')oldExport()});else oldExport()};
