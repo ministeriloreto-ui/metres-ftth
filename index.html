@@ -1,4 +1,4 @@
-  <!doctype html>
+ <!doctype html>
 <html lang="fr">
 <head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
@@ -57,7 +57,7 @@ h3{font-size:14px;margin:0 0 9px;color:#123b55}
 <div class="block"><h3>1. Longueur et revêtement</h3>
 <div class="grid">
 <div><label for="length">Longueur (m)</label><input id="length" type="text" inputmode="decimal" placeholder="Ex. 12,6"></div>
-<div><label for="surface">Revêtement</label><select id="surface"><option>Forage dirigé</option><option>Forage manuel</option><option>Terre-plein</option><option>Trottoir asphalte</option><option>Trottoir béton</option><option>Trottoir dalles 30x30 et klinkers</option><option>Trottoir dalles 30x30 et klinkers sur mortier ou chape fraîche</option><option>Trottoir dolomie</option><option>Trottoir gravier</option><option>Trottoir pavé ornemental</option><option>Trottoir pavé ornemental sur mortier ou chape fraîche</option><option>Voirie asphalte</option><option>Voirie béton</option><option>Voirie dalles 30x30 et klinkers</option><option>Voirie dalles 30x30 et klinkers sur mortier ou chape fraîche</option><option>Voirie pavé ornemental</option><option>Voirie pavé ornemental sur mortier ou chape fraîche</option></select></div>
+<div><label for="surface">Revêtement</label><select id="surface"><option>Gravier</option><option>Asphalte</option><option>Béton</option><option>Dalles</option><option>Klinkers</option><option>Terre</option><option>Autre</option></select></div>
 </div></div>
 <div class="block"><h3>2. Items et nombre</h3>
 <div id="lines"></div>
@@ -88,7 +88,7 @@ try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
 try{const m=JSON.parse(localStorage.getItem(META)||'{}');$('site').value=m.site||'';$('pop').value=m.pop||'';$('date').value=m.date||new Date().toISOString().slice(0,10);$('zone').value=m.zone||''}catch(e){$('date').value=new Date().toISOString().slice(0,10)}
 function save(){localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(META,JSON.stringify({site:$('site').value,pop:$('pop').value,date:$('date').value,zone:$('zone').value}));render()}
 ['site','pop','date','zone'].forEach(id=>$(id).addEventListener('change',save));
-const TYPES=[['db7','DB7'],['pvc','PVC'],['hdpe','HDPE'],['x478','478'],['db1','DB1'],['db4','DB4'],['multi24','MULTI 24'],['multi12','MULTI 12'],['ek478','EK478'],['ek378','EK378']];
+const TYPES=[['db7','DB7'],['pvc','PVC'],['hdpe','HDPE'],['x478','478']];
 function num(v){const x=Number(String(v).replace(/\s/g,'').replace(',','.'));return Number.isFinite(x)&&x>0?x:0}
 function fmt(v){return (Math.round(v*100)/100).toLocaleString('fr-BE',{maximumFractionDigits:2})}
 // Lit les anciens métrages (db7, pvc, hdpe, x478) et les nouveaux (+ others)
@@ -101,7 +101,7 @@ d.querySelector('button').onclick=()=>{d.remove();if(!$('lines').children.length
 $('lines').appendChild(d)}
 function resetForm(){$('length').value='';$('notes').value='';$('lines').innerHTML='';addLine()}
 function add(){const length=num($('length').value);if(!length){alert('Indique une longueur supérieure à 0 m.');$('length').focus();return}
-const entry={id:Date.now()+Math.random(),length,surface:$('surface').value,db7:0,pvc:0,hdpe:0,x478:0,db1:0,db4:0,multi24:0,multi12:0,ek478:0,ek378:0,others:[],notes:$('notes').value.trim()};
+const entry={id:Date.now()+Math.random(),length,surface:$('surface').value,db7:0,pvc:0,hdpe:0,x478:0,others:[],notes:$('notes').value.trim()};
 for(const d of $('lines').children){const type=d.querySelector('select').value,input=d.querySelector('.qty'),qty=Number(input.value),name=d.querySelector('.name').value.trim();
 if(input.validity.badInput||!Number.isInteger(qty)||qty<0){alert('Le nombre doit être un entier positif.');input.focus();return}
 if(type!=='other'){entry[type]+=qty;continue}
