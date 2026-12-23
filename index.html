@@ -1,1 +1,102 @@
-# metres-ftth
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Métrés FTTH">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Métrés FTTH</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17212b;background:#f3f6f8}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:#123b55;color:white;padding:18px 16px 20px}header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d4e5ee;font-size:13px}
+main{max-width:900px;margin:auto;padding:14px}
+.card{background:white;border-radius:16px;padding:15px;margin:0 0 13px;box-shadow:0 2px 10px #102a3a0d}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:12px;color:#52616d;display:block;margin:0 0 5px}
+input,select,textarea{width:100%;border:1px solid #d5dde3;border-radius:10px;padding:11px;font:inherit;font-size:16px;background:#fff;color:#17212b}
+textarea{min-height:60px;resize:vertical}.wide{grid-column:1/-1}
+button{border:0;border-radius:11px;padding:12px 14px;font-size:15px;font-weight:650;background:#12658a;color:white}
+button.secondary{background:#e8f0f4;color:#16445c}button.danger{background:#fff0ee;color:#a52b20}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#edf5f8;border-radius:12px;padding:12px}.stat b{display:block;font-size:21px;color:#123b55}.stat span{font-size:12px;color:#52616d}
+.rowitem{border:1px solid #e1e7eb;border-radius:12px;padding:12px;margin-top:9px}
+.rowtop{display:flex;justify-content:space-between;gap:8px;align-items:center}.rowtop strong{font-size:15px}
+.small{font-size:12px;color:#62717c;line-height:1.5;margin-top:6px}
+.pill{display:inline-block;background:#eaf3f7;border-radius:30px;padding:4px 8px;font-size:11px;color:#174e68}
+.empty{color:#64737e;font-size:14px;text-align:center;padding:20px}
+footer{text-align:center;color:#71808a;font-size:11px;padding:8px 0 20px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>📏 Métrés FTTH</h1><p>Relevés de chantier · calculs automatiques · sauvegarde sur cet iPhone</p></header>
+<main>
+<section class="card">
+<h2>Chantier</h2>
+<div class="grid">
+<div class="wide"><label for="site">Nom du chantier / rue</label><input id="site" placeholder="Ex. Rue Haute – Spy"></div>
+<div><label for="date">Date</label><input id="date" type="date"></div>
+<div><label for="zone">Zone / tronçon</label><input id="zone" placeholder="Ex. du n° 12 au 28"></div>
+</div>
+</section>
+<section class="card">
+<h2>Ajouter un métrage</h2>
+<div class="grid">
+<div><label for="length">Longueur (m)</label><input id="length" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ex. 12,6"></div>
+<div><label for="surface">Revêtement</label><select id="surface"><option>Gravier</option><option>Asphalte</option><option>Béton</option><option>Dalles</option><option>Klinkers</option><option>Terre</option><option>Autre</option></select></div>
+<div><label for="db7">Nombre de DB7</label><input id="db7" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+<div><label for="pvc">Nombre de PVC</label><input id="pvc" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+<div><label for="hdpe">Nombre de HDPE</label><input id="hdpe" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+<div><label for="x478">Nombre de 478</label><input id="x478" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+<div class="wide"><label for="notes">Précisions / observations</label><textarea id="notes" placeholder="Ex. traverse, supplément dalle, remarque..."></textarea></div>
+</div>
+<div class="actions"><button id="add">Ajouter le métrage</button><button class="secondary" id="reset">Effacer les champs</button></div>
+<p class="small">Les mètres de conduites sont calculés automatiquement : longueur × nombre de conduites.</p>
+</section>
+<section class="card">
+<h2>Récapitulatif du chantier</h2>
+<div class="stats" id="stats"></div>
+<div id="surfaceSummary" class="small"></div>
+</section>
+<section class="card">
+<div class="rowtop"><h2 style="margin:0">Métrages enregistrés</h2><span class="pill" id="count">0 ligne</span></div>
+<div id="entries"></div>
+<div class="actions"><button class="secondary" id="export">Exporter Excel (CSV)</button><button class="danger" id="clear">Tout supprimer</button></div>
+<p class="small">L'export CSV s'ouvre dans Excel. Les données restent enregistrées dans le stockage de Safari sur cet appareil.</p>
+</section>
+<footer>Version locale · Aucune donnée envoyée à un serveur</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='ftth_measurements_v1', META='ftth_project_v1';
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
+try{const m=JSON.parse(localStorage.getItem(META)||'{}');$('site').value=m.site||'';$('date').value=m.date||new Date().toISOString().slice(0,10);$('zone').value=m.zone||''}catch(e){$('date').value=new Date().toISOString().slice(0,10)}
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(META,JSON.stringify({site:$('site').value,date:$('date').value,zone:$('zone').value}));render()}
+['site','date','zone'].forEach(id=>$(id).addEventListener('change',save));
+function n(id){return Math.max(0,Number($(id).value)||0)}
+function fmt(v){return (Math.round(v*100)/100).toLocaleString('fr-BE',{maximumFractionDigits:2})}
+function add(){const length=n('length');if(length<=0){alert('Indique une longueur supérieure à 0 m.');$('length').focus();return}
+entries.push({id:Date.now()+Math.random(),length,surface:$('surface').value,db7:n('db7'),pvc:n('pvc'),hdpe:n('hdpe'),x478:n('x478'),notes:$('notes').value.trim()});$('length').value='';$('db7').value=0;$('pvc').value=0;$('hdpe').value=0;$('x478').value=0;$('notes').value='';save()}
+function render(){
+const sum=k=>entries.reduce((a,e)=>a+e.length*(e[k]||0),0), total=entries.reduce((a,e)=>a+e.length,0);
+$('stats').innerHTML=[['Longueur de tranchée',fmt(total)+' m'],['DB7',fmt(sum('db7'))+' m'],['PVC',fmt(sum('pvc'))+' m'],['HDPE',fmt(sum('hdpe'))+' m'],['478',fmt(sum('x478'))+' m']].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+const surfaces={};entries.forEach(e=>surfaces[e.surface]=(surfaces[e.surface]||0)+e.length);
+$('surfaceSummary').innerHTML=Object.keys(surfaces).length?'<b>Longueurs par revêtement :</b> '+Object.entries(surfaces).map(([k,v])=>`${k} : ${fmt(v)} m`).join(' · '):'Aucun métrage pour le moment.';
+$('count').textContent=entries.length+' ligne'+(entries.length>1?'s':'');
+$('entries').innerHTML=entries.length?entries.slice().reverse().map(e=>`<div class="rowitem"><div class="rowtop"><strong>${fmt(e.length)} m · ${e.surface}</strong><button class="danger" style="padding:7px 10px;font-size:12px" data-del="${e.id}">Supprimer</button></div><div class="small">DB7 : ${fmt(e.length*e.db7)} m (${e.db7}) · PVC : ${fmt(e.length*e.pvc)} m (${e.pvc}) · HDPE : ${fmt(e.length*e.hdpe)} m (${e.hdpe}) · 478 : ${fmt(e.length*e.x478)} m (${e.x478})${e.notes?' · '+escapeHtml(e.notes):''}</div></div>`).join(''):'<div class="empty">Aucun métrage enregistré. Ajoute ton premier tronçon ci-dessus.</div>';
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{entries=entries.filter(e=>String(e.id)!==b.dataset.del);save()});
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('add').onclick=add;$('reset').onclick=()=>{['length','notes'].forEach(id=>$(id).value='');['db7','pvc','hdpe','x478'].forEach(id=>$(id).value=0)};
+$('clear').onclick=()=>{if(confirm('Supprimer tous les métrages de ce chantier ?')){entries=[];save()}};
+$('export').onclick=()=>{const rows=[['Chantier',$('site').value],['Date',$('date').value],['Zone',$('zone').value],[],['Longueur (m)','Revêtement','DB7 (nb)','DB7 (m)','PVC (nb)','PVC (m)','HDPE (nb)','HDPE (m)','478 (nb)','478 (m)','Observations'],...entries.map(e=>[e.length,e.surface,e.db7,e.length*e.db7,e.pvc,e.length*e.pvc,e.hdpe,e.length*e.hdpe,e.x478,e.length*e.x478,e.notes])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='metres-FTTH-'+($('date').value||'chantier')+'.csv';a.click();URL.revokeObjectURL(url)};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
